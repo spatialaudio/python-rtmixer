@@ -37,15 +37,7 @@ Common parameters that are shared by most commands:
 All commands return a corresponding "action", which can be compared against the
 active `actions`, and can be used  as input for `cancel()` and `wait()`.
 
-`Mixer`, `Recorder` and `MixerAndRecorder` lock their internal state, so all
-commands, `actions` and `wait()` can be used from several threads at once
-(e.g. starting playback in one thread while another one waits for it).
-This does not extend to the methods inherited from `sounddevice.Stream`
-(e.g. :meth:`~sounddevice.Stream.start` and
-:meth:`~sounddevice.Stream.close`): PortAudio requires these to be called from
-one thread or synchronized by the user.  Likewise, PortAudio's ring buffer
-allows only one writer and one reader, so only one thread at a time may write
-to a `RingBuffer` used for playback (or read from one used for recording).
+All commands, `actions` and `wait()` can be used from several threads at once.
 
 The fields of action objects are defined in C but can be accessed with
 Python (e.g. ``my_action.stats.min_blocksize``)

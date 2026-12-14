@@ -43,7 +43,7 @@ class _Base(_sd._StreamBase):
         self._actions = {}
         self._temp_action_ptr = _ffi.new('struct action**')
         # The queues allow only one reader and one writer at a time:
-        self._lock = _threading.Lock()
+        self._queue_lock = _threading.Lock()
 
     def __del__(self):
         # The C callback uses memory owned by this object, so the stream
@@ -57,7 +57,7 @@ class _Base(_sd._StreamBase):
     @property
     def actions(self):
         """The set of active "actions"."""
-        with self._lock:
+        with self._queue_lock:
             self._drain_result_q()
             return set(self._actions)
 
@@ -140,7 +140,7 @@ class _Base(_sd._StreamBase):
         return channels, mapping
 
     def _enqueue(self, action, keep_alive=None):
-        with self._lock:
+        with self._queue_lock:
             self._drain_result_q()
             self._temp_action_ptr[0] = action
             ret = self._action_q.write(self._temp_action_ptr)
@@ -153,7 +153,7 @@ class _Base(_sd._StreamBase):
     def _drain_result_q(self):
         """Get actions from the result queue and discard them.
 
-        Must be called with ``self._lock`` held.
+        Must be called with ``self._queue_lock`` held.
 
         """
         while self._result_q.readinto(self._temp_action_ptr):
