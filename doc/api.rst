@@ -36,6 +36,9 @@ Common parameters that are shared by most commands:
 
 All commands return a corresponding "action", which can be compared against the
 active `actions`, and can be used  as input for `cancel()` and `wait()`.
+
+All commands, `actions` and `wait()` can be used from several threads at once.
+
 The fields of action objects are defined in C but can be accessed with
 Python (e.g. ``my_action.stats.min_blocksize``)
 *after* the command is finished:
